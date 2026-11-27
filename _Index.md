@@ -1,3 +1,6 @@
+> [!warning] MOVED (2026-11-27)
+> This vault now lives in the game repo `XEthanLynchX/5-Wings-Til-Dawn` as `docs/` (history included). Open that folder in Obsidian and make changes there; this copy is retired.
+
 # 5 Wings Til Dawn: START HERE
 
 (Formerly *8 Wings Til Dawn*; renamed 2026-11-10, rename in the game happens in Redesign Phase 1.)
