@@ -1,16 +1,7 @@
 # Tasks
 
-**The work is [[Design/Redesign Plan]]**: its tracker is the source of truth for phases. This page is for Ethan's to-dos and anything outside the plan.
+**Moved to GitHub Issues (2026-11-27):** https://github.com/XEthanLynchX/5-Wings-Til-Dawn/issues
 
-## Ethan
-- [ ] Push commit `a02b0e2` (full Studio export + Phase 2) to GitHub
-- [ ] 2-player playtest: shared chores (tools for both, "Sam is on it", list shrinks when someone is taken/leaves)
-- [ ] Keep `rojo serve` running + the Studio plugin connected while Claude works on a phase
-- [ ] Upload voice lines / models when a phase asks (Claude says exactly what)
+Every task now lives there: Redesign Plan phases (label `redesign-phase`), playtests (`playtest`), Ethan's to-dos (`waiting-on-ethan`), bugs (`bug`), tooling (`tooling`), sound (`audio`). A new task = a new issue whose body is its brief ([[Principles/Templates#Brief]]). The phases' full specs stay in [[Design/Redesign Plan]].
 
-## Outside the plan (still relevant from the old list)
-- [ ] Real-player FPS check at max settings (publish, Shift+F5); see [[Systems/Performance]]
-- [ ] Tutorial on touch / gamepad (key hints)
-- [ ] Replace placeholder sounds that fall short; find bad asset id 203785492
-
-Old list (before the redesign, many items done or replaced): [[Archive/Tasks pre-redesign]].
+What was on this page before the move is in Git history, and the older list is in [[Archive/Tasks pre-redesign]].

@@ -2,7 +2,40 @@
 
 Decisions and end-of-session recaps, newest first.
 
+## 2026-11-27 (development principles, GitHub Issues, code checks)
+- Ethan asked for SCRAPFORGE's development and design principles in this vault, minus everything about Alex. Copied (SCRAPFORGE only read) into `Principles/`: [[Principles/Development Principles]] (hub, rules, decisions), [[Principles/Session Loop]], [[Principles/Build Process]], [[Principles/Coding Standards]], [[Principles/Testing and Done]], [[Principles/Art Pipeline]], [[Principles/UI and Sound]], [[Principles/Templates]].
+- Ethan's decisions where they disagreed: Rojo first (Studio MCP script edits only when necessary); keep Handoff + Log; GitHub Issues instead of Tasks.md; realistic assets and Realistic lighting; set up the code checks; stay on `main`. Grey boxes: researched, new rule in [[Principles/Build Process#Prototyping new features]] (prove a feature in the real game with existing art and stand-ins; grey parts only for layout/logic; new art only after it feels good).
+- Code checks in the repo (`aftman.toml` pins stylua 2.6.0, selene 0.32.0, luau-lsp 1.70.1, lune 0.11.1; `stylua.toml`, `selene.toml`, `scripts/check.sh`, `scripts/type_ratchet.py` + `type-baseline.json`, `tests/` with a Config spec, `.github/workflows/ci.yml`). Baseline: 5 tests pass; luau-lsp 548 diagnostics in 60 files (ratchet: no file may get worse); StyLua would reformat ~90 files, so only touched files are checked until a one-time format.
+- Found: `Config.Sounds.ChairScrape` is defined twice (lines 470 and 496; the later wins).
+- Note: an old vault copy sits at `Documents/Claude Roblox Vault` (last real change 2026-10-28). This vault (`Documents/Github/Claude-Roblox-Vault`) is the current one.
+
+## 2026-11-12 (Phase 3: eye height)
+- Built Rojo-first, playtested through the MCP, commit `880b609`. Details in [[Design/Redesign Plan]] → Phase 3. Ethan's earlier call (both): taller Closer look with a door duck **and** the loom.
+- Standing eye 3.95 → 4.75 studs; crouch 2.35. Closer copy 8.3 tall (moves/catches at 7.5), ducks in doorways (head bone 7.15 → 6.65), looms within 14 studs.
+- Found: `ScareUtil.shake` reset the camera offset to ~0 (now additive via `ShakeOffset`); the camera module carries per-frame pitch/yaw tweaks forward, so the stare tremor was a random walk and a constant tilt ran away — both now applied as deltas.
+- Fixed a stale death-screen tip ("Each of you has your own chores").
+- End-of-chat sync: Studio = `src` (133 scripts, digest 231323948).
+
+## 2026-11-12 (Phase 14: custodian room tools + item fixes)
+- Built Rojo-first, playtested through the MCP, commit `037f6b4`. Details in [[Design/Redesign Plan]] → Phase 14.
+- Real cause of the sunken vacuum: `Items.make` re-pivots models without a PrimaryPart to their biggest part's centre (the vacuum and battery box), so a floor spot buried half the model. Fixed with `data.Ground` in `InventoryService.Spawn` (travels with the item).
+- Trash bag: `Assets.TrashBag` (place file only; Creator Store 12023757640, script-free; rejected TB_PBR for a printed logo). Tool area: JANITORIAL TOOLS pegboard + PLUNGERS board + VACUUMS taped bay by the custodian door, one slot per crew member; look-alike mops/brooms stripped from the bucket and cart; highlights for needed tools (ChoreFx).
+- Found while testing: the closet radio could spawn inside the vacuum bay (tools only appear once a chore needs them, so MusicPlayerService's free-wall check couldn't see them) — now keeps 4 studs off tool slots.
+- Test notes: execute_luau `require` gives a separate module instance (its own state), so InventoryService calls from the command bar don't touch the game's inventories; use the Dev remote (`give`) for gameplay checks. The Assistant resets a Scriptable camera after each call: bind a RenderStep that re-sets it for screenshots.
+- End-of-chat sync: Studio = `src` (133 scripts; every changed file hash-checked). Git delete permission granted this session; lock files cleaned.
+
+## 2026-11-12 (Phase 12 follow-up: shake cooldown bar)
+- Ethan asked for a bar under the flashlight showing the shake cooldown (with the roblox-ui skill). Built in `HudController` (+ `Flashlight` publishes `ShakeUntil` / `ShakeReadyAt`). Tested: ready → SHAKING (3 s) → 6s…1s countdown → ready with the flash; no shake without input; screenshot looked right. Commit `7d97542`. Sync check: Studio = `src` (133 scripts, digest 550358072).
+- Ethan: Claude may always stop a running playtest when it needs to test.
+
+## 2026-11-12 (Phase 12: batteries; first phase built Rojo-first)
+- Written in `src` on the PC, synced by Rojo (hash-checked in Studio), playtested through the MCP, committed `eda1c02`. Details: [[Systems/Inventory]] → Flashlight batteries.
+- Found and fixed: classroom rooms never stored their teacher's desk (`room.Desk`), so WingBuilder now keeps it. A first try put desk batteries at the bounding-box top (4.2, floating); now a raycast onto the desk top (~3.2).
+- Tested solo: start spares 1 → 2 → 3 (cap), full flashlight each new wing (also from dead), 3 batteries per wing with sparkle + hum, desk placement, dead-battery eye adjust (0.35 / 12), shake timeline (lit ~3 s, press in cooldown ignored, next shake after ~9 s), two FlashShake noises on the server, no new console errors. **Not tested:** the charger's one-per-player hand-out (needs the prompts; a quick solo check by Ethan works).
+- End-of-chat sync: Studio and `src` match (133 scripts, digest 1811916078). Not pushed (Ethan pushes).
+
 ## 2026-11-12
+- Merge conflicts in the PC repo (`Documents\Github\5 Wings Til Dawn`): the PC had 74 local commits never pushed, the Mac had pushed `a02b0e2` + `67f27b5`. 13 scripts conflicted. GitHub's `src` was byte-identical to Studio (133 scripts, digest 61113605), so all of `src/` and `archive/` were taken from origin/main; the working tree's 23 CRLF files are now LF like Studio. Merge commit `3807a9f`; not pushed (no GitHub login in the device shell).
 - Ethan: everything that says 8 Wings Til Dawn (voice lines, art, text) changes to 5 Wings Til Dawn. Phase 1 step 6 is now a full rename sweep: code text, voice packs, repo art, place-file text and images, the Creator Dashboard, the vault.
 - Vault reorganised: START HERE `_Index`, new [[Systems/Workflow]] (Rojo first, MCP for the rest, end-of-chat sync rule) and [[Systems/Code Map]]; Handoff and Tasks rewritten; October log, old tasks and old handoff moved to `Archive/`.
 - Ethan: players get batteries at the start of every wing. Added to Phase 12: full flashlight + 1 spare, capped at 3 (`Config.Flashlight.StartSpares`), also on returns through a badge, the Lost & Found or a revive.

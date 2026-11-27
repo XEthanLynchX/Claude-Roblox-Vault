@@ -16,12 +16,14 @@ Related: [[Design/Decisions]] · [[Design/Core Loop]] · [[Design/After Death]] 
 
 Sizes: **S** = one session, **M** = 1–2 sessions, **L** = 2–3+ sessions.
 
+Each open phase is also a GitHub issue (label `redesign-phase`, 2026-11-27). This note stays the spec; the issue tracks it. Finish a phase with `Closes #N` in the commit and tick it here.
+
 ## Tracker
 | #      | Phase                                                                              | Size | Needs first |
 | ------ | ---------------------------------------------------------------------------------- | ---- | ----------- |
 | [ ] 1  | Five wings, rename everything to 5 Wings Til Dawn, remove the Schooler             | M    | —           |
 | [x] 2  | Shared chores (built 2026-11-10; 2-player test + TutChores voice line still to do) | M    | —           |
-| [ ] 3  | Eye height: players stay small, the view doesn't                                   | S–M  | —           |
+| [x] 3  | Eye height (done 2026-11-12, `880b609`; needs Ethan + a friend to judge the feel)    | S–M  | —           |
 | [ ] 4  | Spectate friends (follow cam + nearby cameras)                                     | M    | —           |
 | [ ] 5  | The Security Desk (all cameras, for living players)                                | M    | 4           |
 | [ ] 6  | ID badges: carry your friend out                                                   | M    | — (4 helps) |
@@ -30,9 +32,9 @@ Sizes: **S** = one session, **M** = 1–2 sessions, **L** = 2–3+ sessions.
 | [ ] 9  | Rules 4 and 5 (Quiet Hours, The New Hire) + stacking                               | L    | 8           |
 | [ ] 10 | Wing atmosphere (light, dressing, layout, mess; no themes)                         | M–L  | 1           |
 | [ ] 11 | Wing conditions (random modifiers per run)                                         | M–L  | 10          |
-| [ ] 12 | Light you can live with (batteries + a dead-flashlight fallback)                   | S–M  | —           |
+| [x] 12 | Light you can live with (done 2026-11-12, `eda1c02`; charger untested solo)       | S–M  | —           |
 | [ ] 13 | First-person hands (janitor gloves holding everything)                             | M    | 3           |
-| [ ] 14 | Custodian room tools + item fixes (vacuum in the floor, trash bag icon)            | S–M  | —           |
+| [x] 14 | Custodian room tools + item fixes (done 2026-11-12, `037f6b4`)                     | S–M  | —           |
 | [ ] 15 | Close calls I: The Interrogation ("where are the others?")                         | L    | 2           |
 | [ ] 16 | Close calls II: hold your breath, hold the door, flashlight stare-down             | M–L  | 15          |
 | [ ] 17 | The lobby showpiece (a trapped monster of our own)                                 | M    | —           |
@@ -162,6 +164,13 @@ Done when:
 - [ ] [[Systems/Chores]] and [[Design/Core Loop]] updated.
 
 ## Phase 3: Eye height (players stay small, the view doesn't)
+**Status: done 2026-11-12 (`880b609`).** Built:
+- `Config.Characters.EyeLift = 0.8`: standing view 4.75 studs above the floor (was 3.95; the body is unchanged). Crouch 2.35, hidden and desk views as before. `Movement` now sets `Humanoid.CameraOffset` in a RenderStep just before the camera (`EyeHeight`), adding `ScareUtil.ShakeOffset` on top. Found: `ScareUtil.shake` used to overwrite the offset around 0, so a scare dropped your view (even crouched it popped up); now it only supplies the shake.
+- **Taller look:** each client's copy (`CloserDouble`, CloserFx) is scaled from its feet to `Config.Closer.VisualHeight = 8.3`; pathing and catching keep `Height = 7.5`. The jumpscare and CCTV copies are unchanged.
+- **Door duck:** `CloserSkin` bends it forward (spine + chest, neck back so the face stays level) by `Config.Closer.DoorDuck = 0.65` rad within ~1.3 studs of a `DoorFrame` opening, fading out by 3.3. Measured: head bone 7.15 above the feet upright, 6.65 in the doorway. Off during peeks, locker/desk checks and vents (they bend their own way).
+- **Loom:** `CloserGaze` adds `LoomFov` 6° of narrowing and `LoomPitch` 3° of upward tilt when it's seen within `LoomRange` 14 (full at 5). Measured ~2.6° tilt at 5 studs, back to 0 walking away. Found and fixed: Roblox's camera carries each frame's pitch/yaw into the next, so a constant tilt ran away (76° up) and the old stare tremor slowly random-walked your view off target; both are now applied as per-frame deltas.
+- Also fixed: the death-screen tip "Each of you has your own chores" (chores are shared since Phase 2).
+
 **Goal:** the first-person view sits at normal adult height. Bodies stay 0.8 so lockers, desks and the ladder keep working, and the Closer still towers.
 **Touches:** `src/shared/Config.luau`, `src/client/Controllers/Movement.luau`, `FirstPersonBody.luau`, `ToolAnim.luau`, maybe `CloserFx.luau` / `CloserGaze.luau`.
 
@@ -174,8 +183,8 @@ Build:
 4. Recheck everything that depends on where the eye is: dead-light prompts (`LookAt`), whiteboard, graffiti and clock prompts, the door peek, the locker peek, desk-hide entry, the jumpscare framing and the dawn line-up shot.
 
 Done when:
-- [ ] Ethan and a friend agree the standing view feels like a normal height.
-- [ ] Hiding, the ladder and the jumpscare look the same as before.
+- [ ] Ethan and a friend agree the standing view feels like a normal height. (Tune `EyeLift` 0.6–1.0 in Config.)
+- [ ] Hiding, the ladder and the jumpscare look the same as before. (Hidden/desk offsets and the jumpscare's own camera are untouched; not re-checked by eye this session.)
 
 ## Phase 4: Spectate friends (follow cam + nearby cameras)
 **Goal:** a taken player lands on their friends, not on 40 cameras.
@@ -374,6 +383,14 @@ Done when:
 - [ ] Hands are gone while hiding, in cinematics and while spectating.
 
 ## Phase 14: Custodian room tools + item fixes
+**Status: done 2026-11-12 (`037f6b4`).** What was built (and where it differs from the plan below):
+- **Why the vacuum sank:** not the `Floor` offset. `Items.make` gives a model without a PrimaryPart its biggest part as PrimaryPart, which moves the pivot to that part's centre; the vacuum and battery box have no `KeepPivot`, so their pivot is their middle and spawning them at a floor spot buried half. Fix: `InventoryService.Spawn` takes `data.Ground` (cf is a floor spot: stand the lowest visible point on it). The vacuum and battery boxes use it, and it travels with the item, so drops and returns home stay grounded. Drops already grounded themselves (`placeOnFloor`, now sharing `lowestPoint`). Hold/View offsets were left alone (they're tuned to the centred pivot).
+- **Trash bag:** `Assets.TrashBag` (place file only), a tied bin-bag MeshPart from the Creator Store (asset 12023757640, checked script-free), restyled black SmoothPlastic, 1.90 × 1.60 × 1.08. `Props.TrashBag(parent, cf, scale?)` clones it (ball fallback); in cans it's 0.82 scale so the knot pokes out of the rim; first-person `ViewScale` 0.48.
+- **Tool area, by the custodian door** (`WingBuilder.custodianRoom`, fixtures in `Props.ToolRack` / `Props.FloorBay` / `Props.WallSign`): door wall front side = tan pegboard with aluminium trim under a yellow **JANITORIAL TOOLS** sign, BROOMS / MOPS plates, a spring clip and painted handle outline per slot; push brooms hang edge-on (4 × 0.7 studs), mops head-down (4 × 1.6). Front wall by the breaker = **PLUNGERS** board (4 clips), the light-tube box on the floor under it. Door wall rear side = a 2 × 2 **VACUUMS** bay in yellow/black tape with a floor stencil and wall sign. Each crew member's copy has its own slot (`wing.Tools.Slots`, filled in order by `ChoreService.placeTool`). Battery boxes stay by the mower (grounded now).
+- **Clutter moved:** hand truck, leaf blower and mop bucket out of the door corners; the janitor cart shifted. **No look-alikes:** `Props.StripToolLookAlikes` removes upright stick sub-models (the mop bucket's mop, the cart's mop and broom) and `Click` parts; the built-in mop sink and cart lost their mop handles.
+- **Highlights:** `ChoreFx` outlines (warm yellow, `Occluded`) every world item whose kind an undone chore's `Tool` attribute lists, plus the light-tube box for `Bulb`; not kinds you're already carrying. No floating icon (the outline read clearly enough in tests).
+- The closet radio (`MusicPlayerService`) no longer lands on a tool slot (it did once, inside the vacuum bay).
+
 **Goal:** players can find the right tool straight away, and every item looks right on the floor, in the hand and in the hotbar.
 **Bugs (reported by Ethan, 2026-11-10):**
 - **The vacuum sinks into the floor.** `Items.Vacuum.Floor = CFrame.identity`, so a vacuum placed or dropped on the floor sits with its pivot at floor level and half the model ends up under it.
@@ -390,9 +407,9 @@ Build:
 5. Make sure decorative props never use the same models as the real tools (no fake mops next to the real one).
 
 Done when:
-- [ ] No item clips into the floor when spawned or dropped (check all of them).
-- [ ] The trash bag looks like a trash bag in the can, in the hand and in the hotbar.
-- [ ] A new player finds the mop within a few seconds of entering the custodian room.
+- [x] No item clips into the floor when spawned or dropped (vacuum / battery boxes spawned and returned home at bottom 0.02; long tools hang 0.3 above the floor).
+- [x] The trash bag looks like a trash bag in the can, in the hand and in the hotbar.
+- [ ] A new player finds the mop within a few seconds of entering the custodian room (needs a real new player; the area is signed and the tools glow).
 
 ## Phase 15: Close calls I: The Interrogation
 **Goal:** Ethan's grab-and-interrogate close call (design in Close calls above).

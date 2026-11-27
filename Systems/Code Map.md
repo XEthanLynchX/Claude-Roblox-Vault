@@ -76,7 +76,7 @@ Every script in the game, one line each: where to look before you search. Built 
 - **Minigames** (2110): every task mini-game screen.
 - **MopController** (190): mopping hint and progress.
 - **ToolAnim** (180): tool-use animations (yours and others').
-- **ChoreFx** (160): chore visuals (clocks, 3:33 at low sanity).
+- **ChoreFx** (230): chore visuals (clocks, 3:33 at low sanity, graffiti names, outlines on tools an undone chore needs).
 ### The Closer and fear (client side)
 - **CloserSkin** (950): the skinned Night Custodian, animated from CloserAnims.
 - **CloserFx** (1060): Closer details, the death jumpscare.

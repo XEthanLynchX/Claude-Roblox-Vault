@@ -16,6 +16,7 @@
 - **New .glb from Claude Design / Blender:** run `python tools/glb_colorize.py models/` in the repo first; Ethan imports the `*_roblox.glb` copy.
 - **Ethan does 3D imports and asset uploads himself.** Claude prepares the files and says what to upload.
 - Lighting must stay **LightingStyle = Realistic**.
+- **Development principles** (2026-11-27, from SCRAPFORGE): [[Principles/Development Principles]]. Tasks live in [GitHub Issues](https://github.com/XEthanLynchX/5-Wings-Til-Dawn/issues); work stays on `main`, one feature at a time; run `bash scripts/check.sh` in the repo before finishing.
 
 ## What the game is
 Co-op horror, solo to 4 players. Overnight janitors clear a shared chore list in each of **5** school wings before dawn while the Closer hunts them; each wing adds a School Rule to learn. Full plan: [[Design/Redesign Plan]].
@@ -24,11 +25,12 @@ Co-op horror, solo to 4 players. Overnight janitors clear a shared chore list in
 **Now**
 - [[Design/Redesign Plan]]: **the current work**, 18 phases with a tracker. "Work on Phase N" means this note.
 - [[Handoff]]: current state, next step, what's waiting on Ethan.
-- [[Tasks]]: Ethan's to-dos and things outside the plan.
+- [GitHub Issues](https://github.com/XEthanLynchX/5-Wings-Til-Dawn/issues): every task (phases, playtests, Ethan's to-dos). [[Tasks]] only points there.
 - [[Log]]: what happened each session, newest first.
 
 **How to work**
 - [[Systems/Workflow]]: session checklist, Rojo + MCP, playtest recipes, committing, machines.
+- [[Principles/Development Principles]]: the principles behind it (session loop, prototyping, code standards, checks, art, UI and sound, templates).
 - [[Systems/Code Map]]: every script, one line each.
 - [[Systems/Conventions]]: code style and Studio settings.
 

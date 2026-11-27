@@ -53,6 +53,7 @@ A slot can hold several models: name them `Desk`, `Desk_2`, `Desk_3`... Each pla
 | `DeskPhone`, `CrtMonitor` | office front desk phone, security monitors (`Front` part = screen, attribute `Screen`) | desk surface |
 | `SecurityCamera` | CCTV camera at the start of each hall (lens looks -Z) | its centre |
 | `Broom`, `Vacuum`, `Plunger`, `BatteryBox`, `BulbBox` | hotbar tools / chore props (see [[Systems/Inventory]]) | floor |
+| `TrashBag` | tied black bin bag, one MeshPart `Bag` (Creator Store 12023757640, script-free; 1.90 × 1.60 × 1.08, SmoothPlastic). `Props.TrashBag` clones the mesh (centred), 0.82 scale in cans | floor |
 | `WetFloorSign`, `SchoolBackpack`, `ScatteredPapers`, `PaintSplat`, `JanitorCart`, `BucketStack`, `Ladder`, `WaterHeater` | clutter | floor |
 
 ## Importing GLBs with color
